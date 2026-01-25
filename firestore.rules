@@ -1,0 +1,228 @@
+rules_version = '2';
+
+/**
+ * This ruleset enforces a strict user-ownership model for the CorpNet Compliance Assistant.
+ * All data is isolated within a user-specific data tree, ensuring that users can only
+ * access and manage their own information.
+ *
+ * Core Philosophy:
+ * The security model is built on the principle of least privilege. By default, all access
+ * is denied. Rules explicitly grant access only to the authenticated owner of the data.
+ * There is no concept of public or shared data in this model.
+ *
+ * Data Structure:
+ * Data is hierarchically organized under the `/users/{userId}` path. Each user's companies,
+ * documents, and compliance data are stored in nested subcollections. This structure allows
+ * for simple, performant, and highly secure path-based authorization rules.
+ *
+ * Key Security Decisions:
+ * - Strict User Scoping: All rules verify that the requesting user's UID matches the
+ *   `{userId}` segment in the document path.
+ * - No User Enumeration: Listing documents from the top-level `/users` collection is
+ *   explicitly forbidden to protect user privacy.
+ * - Profile Creation: A user is permitted to create their own profile document under
+ *   `/users/{their-own-userId}`, but cannot view or edit anyone else's.
+ * - Relational Integrity: On document creation, rules validate that denormalized IDs
+ *   (e.g., `userId` in a company document) match the corresponding ID in the path.
+ *   These IDs are enforced as immutable on updates to prevent re-parenting of data.
+ *
+ * Denormalization for Authorization:
+ * This ruleset relies on path-based security, which is the most performant method. The
+ * data model includes denormalized fields like `userId` on companies and `companyId`
+ * on documents. While the primary authorization check uses the path, the rules also
+ * validate these fields to ensure data consistency and prevent client-side errors from
+ * creating orphaned or incorrectly linked documents.
+ *
+ * Structural Segregation:
+ * The entire database is segregated by user ID at the root level. Storing all of a user's
+ * data in a dedicated document tree (`/users/{userId/...}`) provides the strongest possible
+ * security and query performance boundary between different users.
+ */
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // Helper Functions
+    // -------------------------------------------------------------------------
+
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user is the owner of the document
+     * based on the `userId` in the path.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks if the user is the owner AND the document already exists.
+     * CRITICAL for all update and delete operations to prevent modifying non-existent data.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+    
+    // --- Data Validation Functions ---
+
+    /**
+     * Validates the User document on creation.
+     * Ensures the document's internal `id` matches the user's auth UID.
+     */
+    function isValidUserCreate(userId, data) {
+      return data.id == userId;
+    }
+    
+    /**
+     * Ensures the User document's `id` is immutable on update.
+     */
+    function isImmutableUserId(requestData, resourceData) {
+      return requestData.id == resourceData.id;
+    }
+
+    /**
+     * Validates the Company document on creation.
+     * Ensures the document's internal `userId` matches the `userId` from the path.
+     */
+    function isValidCompanyCreate(userId, data) {
+      return data.userId == userId;
+    }
+    
+    /**
+     * Ensures the Company document's `userId` is immutable on update.
+     */
+    function isImmutableCompanyUserId(requestData, resourceData) {
+      return requestData.userId == resourceData.userId;
+    }
+
+    /**
+     * Validates the Document on creation.
+     * Ensures the document's internal `companyId` matches the `companyId` from the path.
+     */
+    function isValidDocumentCreate(companyId, data) {
+      return data.companyId == companyId;
+    }
+
+    /**
+     * Ensures the Document's `companyId` is immutable on update.
+     */
+    function isImmutableDocumentCompanyId(requestData, resourceData) {
+      return requestData.companyId == resourceData.companyId;
+    }
+
+    /**
+     * Validates the ComplianceObligation on creation.
+     * Ensures the document's `documentId` matches the `documentId` from the path.
+     */
+    function isValidComplianceObligationCreate(documentId, data) {
+      return data.documentId == documentId;
+    }
+    
+    /**
+     * Ensures the ComplianceObligation's `documentId` is immutable on update.
+     */
+    function isImmutableComplianceObligationDocumentId(requestData, resourceData) {
+      return requestData.documentId == resourceData.documentId;
+    }
+
+    /**
+     * Validates the ComplianceAlert on creation.
+     * Ensures its `complianceObligationId` matches the ID from the path.
+     */
+    function isValidComplianceAlertCreate(complianceObligationId, data) {
+      return data.complianceObligationId == complianceObligationId;
+    }
+
+    /**
+     * Ensures the ComplianceAlert's `complianceObligationId` is immutable on update.
+     */
+    function isImmutableComplianceAlertObligationId(requestData, resourceData) {
+      return requestData.complianceObligationId == resourceData.complianceObligationId;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+
+    /**
+     * @description Users can create their own profile, and read/update/delete it. They cannot see other user profiles.
+     * @path /users/{userId}
+     * @allow (create) An authenticated user creates their own profile document: `/users/user_abc` where auth.uid is `user_abc`.
+     * @deny (get) A user tries to read another user's profile: `/users/user_xyz` where auth.uid is `user_abc`.
+     * @deny (list) Any user tries to list all documents in the `/users` collection.
+     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidUserCreate(userId, request.resource.data);
+      allow update: if isExistingOwner(userId) && isImmutableUserId(request.resource.data, resource.data);
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description A user can manage all companies associated with their own account.
+       * @path /users/{userId}/companies/{companyId}
+       * @allow (create) User `user_abc` creates a new company document in their own subcollection.
+       * @deny (list) User `user_abc` tries to list companies for `user_xyz`.
+       * @principle Enforces strict ownership for all nested data within a user's data tree.
+       */
+      match /companies/{companyId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidCompanyCreate(userId, request.resource.data);
+        allow update: if isExistingOwner(userId) && isImmutableCompanyUserId(request.resource.data, resource.data);
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description A user can manage documents within their own companies.
+         * @path /users/{userId}/companies/{companyId}/documents/{documentId}
+         * @allow (get) User `user_abc` reads a document belonging to one of their own companies.
+         * @deny (update) User `user_abc` tries to update a document belonging to `user_xyz`.
+         * @principle Enforces strict ownership for all nested data within a user's data tree.
+         */
+        match /documents/{documentId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId) && isValidDocumentCreate(companyId, request.resource.data);
+          allow update: if isExistingOwner(userId) && isImmutableDocumentCompanyId(request.resource.data, resource.data);
+          allow delete: if isExistingOwner(userId);
+
+          /**
+           * @description A user can manage compliance obligations for their own documents.
+           * @path /users/{userId}/companies/{companyId}/documents/{documentId}/complianceObligations/{complianceObligationId}
+           * @allow (create) User `user_abc` creates a compliance obligation for one of their own documents.
+           * @deny (delete) User `user_abc` tries to delete a compliance obligation belonging to `user_xyz`.
+           * @principle Enforces strict ownership for all nested data within a user's data tree.
+           */
+          match /complianceObligations/{complianceObligationId} {
+            allow get: if isOwner(userId);
+            allow list: if isOwner(userId);
+            allow create: if isOwner(userId) && isValidComplianceObligationCreate(documentId, request.resource.data);
+            allow update: if isExistingOwner(userId) && isImmutableComplianceObligationDocumentId(request.resource.data, resource.data);
+            allow delete: if isExistingOwner(userId);
+
+            /**
+             * @description A user can manage compliance alerts for their own compliance obligations.
+             * @path /users/{userId}/companies/{companyId}/documents/{documentId}/complianceObligations/{complianceObligationId}/complianceAlerts/{complianceAlertId}
+             * @allow (list) User `user_abc` lists all alerts for one of their own compliance obligations.
+             * @deny (create) User `user_abc` tries to create an alert under a document owned by `user_xyz`.
+             * @principle Enforces strict ownership for all nested data within a user's data tree.
+             */
+            match /complianceAlerts/{complianceAlertId} {
+              allow get: if isOwner(userId);
+              allow list: if isOwner(userId);
+              allow create: if isOwner(userId) && isValidComplianceAlertCreate(complianceObligationId, request.resource.data);
+              allow update: if isExistingOwner(userId) && isImmutableComplianceAlertObligationId(request.resource.data, resource.data);
+              allow delete: if isExistingOwner(userId);
+            }
+          }
+        }
+      }
+    }
+  }
+}

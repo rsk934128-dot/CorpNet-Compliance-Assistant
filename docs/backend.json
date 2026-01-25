@@ -1,0 +1,316 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the CorpNet Compliance Assistant application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The user's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The user's last name."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "The date and time when the user account was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "createdAt"
+      ]
+    },
+    "Company": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Company",
+      "type": "object",
+      "description": "Represents a company that uses the CorpNet Compliance Assistant.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Company entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the company."
+        },
+        "entityType": {
+          "type": "string",
+          "description": "The legal structure of the company (e.g., LLC, Corporation)."
+        },
+        "stateOfFormation": {
+          "type": "string",
+          "description": "The state where the company was formed."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Company) The user who manages this company."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "entityType",
+        "stateOfFormation",
+        "userId"
+      ]
+    },
+    "Document": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Document",
+      "type": "object",
+      "description": "Represents a legal document uploaded to the system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Document entity."
+        },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to Company. (Relationship: Company 1:N Document) The company to which the document belongs."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the document."
+        },
+        "uploadDate": {
+          "type": "string",
+          "description": "The date when the document was uploaded.",
+          "format": "date-time"
+        },
+        "fileUrl": {
+          "type": "string",
+          "description": "URL where the document is stored.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "companyId",
+        "title",
+        "uploadDate",
+        "fileUrl"
+      ]
+    },
+    "ComplianceObligation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ComplianceObligation",
+      "type": "object",
+      "description": "Represents a specific compliance obligation extracted from a document.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ComplianceObligation entity."
+        },
+        "documentId": {
+          "type": "string",
+          "description": "Reference to Document. (Relationship: Document 1:N ComplianceObligation) The document from which the obligation was extracted."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the compliance obligation."
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "The date by which the obligation must be fulfilled.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the obligation (e.g., 'To Do', 'In Progress', 'Completed')."
+        }
+      },
+      "required": [
+        "id",
+        "documentId",
+        "description",
+        "dueDate",
+        "status"
+      ]
+    },
+    "ComplianceAlert": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ComplianceAlert",
+      "type": "object",
+      "description": "Represents an alert for a compliance obligation.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ComplianceAlert entity."
+        },
+        "complianceObligationId": {
+          "type": "string",
+          "description": "Reference to ComplianceObligation. (Relationship: ComplianceObligation 1:N ComplianceAlert) The compliance obligation to which the alert is related."
+        },
+        "alertTime": {
+          "type": "string",
+          "description": "The date and time when the alert should be triggered.",
+          "format": "date-time"
+        },
+        "alertType": {
+          "type": "string",
+          "description": "The type of alert (e.g., 'Email', 'SMS', 'In-App')."
+        },
+        "sent": {
+          "type": "boolean",
+          "description": "Indicates whether the alert has been sent."
+        }
+      },
+      "required": [
+        "id",
+        "complianceObligationId",
+        "alertTime",
+        "alertType",
+        "sent"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Includes user's personal information and account details.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/companies/{companyId}",
+        "definition": {
+          "entityName": "Company",
+          "schema": {
+            "$ref": "#/backend/entities/Company"
+          },
+          "description": "Stores company information, owned by a specific user. Includes company details such as name, entity type, and state of formation. Includes denormalized `userId` for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "companyId",
+              "description": "The unique identifier for the company."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/companies/{companyId}/documents/{documentId}",
+        "definition": {
+          "entityName": "Document",
+          "schema": {
+            "$ref": "#/backend/entities/Document"
+          },
+          "description": "Stores legal documents associated with a company. Includes document details such as title, upload date, and file URL. Includes denormalized `companyId` for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "companyId",
+              "description": "The unique identifier for the company."
+            },
+            {
+              "name": "documentId",
+              "description": "The unique identifier for the document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/companies/{companyId}/documents/{documentId}/complianceObligations/{complianceObligationId}",
+        "definition": {
+          "entityName": "ComplianceObligation",
+          "schema": {
+            "$ref": "#/backend/entities/ComplianceObligation"
+          },
+          "description": "Stores compliance obligations extracted from legal documents. Includes obligation details such as description, due date, and status. Includes denormalized `documentId` for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "companyId",
+              "description": "The unique identifier for the company."
+            },
+            {
+              "name": "documentId",
+              "description": "The unique identifier for the document."
+            },
+            {
+              "name": "complianceObligationId",
+              "description": "The unique identifier for the compliance obligation."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/companies/{companyId}/documents/{documentId}/complianceObligations/{complianceObligationId}/complianceAlerts/{complianceAlertId}",
+        "definition": {
+          "entityName": "ComplianceAlert",
+          "schema": {
+            "$ref": "#/backend/entities/ComplianceAlert"
+          },
+          "description": "Stores alerts for compliance obligations. Includes alert details such as alert time, alert type, and sent status. Includes denormalized `complianceObligationId` for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "companyId",
+              "description": "The unique identifier for the company."
+            },
+            {
+              "name": "documentId",
+              "description": "The unique identifier for the document."
+            },
+            {
+              "name": "complianceObligationId",
+              "description": "The unique identifier for the compliance obligation."
+            },
+            {
+              "name": "complianceAlertId",
+              "description": "The unique identifier for the compliance alert."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to provide a secure, scalable, and easily maintainable system for the CorpNet Compliance Assistant. It leverages denormalization to ensure authorization independence, enabling robust security rules and atomic operations. Structural segregation is used to maintain a homogeneous security posture within collections. Access modeling follows consistent patterns for private and collaborative data. Data clarity is achieved through explicit state modeling and predictable schema.\n\n**Authorization Independence:**\nTo ensure authorization independence, the `userId` is included in the `companies` collection documents, the `companyId` in the `documents` collection documents, and the `documentId` in the `complianceObligations` documents. This avoids the need for `get()` calls in security rules to check ownership or permissions, enabling atomic operations and improving security.\n\n**Structural Segregation:**\nCollections are segregated based on entity type. For example, `users` stores user profiles, `companies` stores company information, and so on. This ensures that all documents within a collection share the same security requirements, simplifying rules and enhancing security.\n\n**Access Modeling:**\nThe structure uses path-based ownership for user-owned data. Companies are stored under `/users/{userId}/companies/{companyId}`, indicating that a company is owned by a specific user. Documents and ComplianceObligations follow a similar hierarchical pattern, ensuring clear ownership and access control.\n\n**QAPs (Rules are not Filters):**\nThe structure supports secure `list` operations by segregating data and denormalizing authorization context. For example, listing companies under `/users/{userId}/companies` only requires checking if the requesting user ID matches the `userId` parameter in the path. This avoids the need to filter based on document content, improving performance and security.\n\n**Invariants:**\nThe structure supports the integrity of ownership, timestamps, and denormalized data by enforcing strict naming conventions and data types. For example, all entities have an `id` field, and relationships are explicitly defined using fields like `userId`, `companyId`, and `documentId`. Timestamps such as `createdAt` and `uploadDate` help maintain data integrity."
+  }
+}
