@@ -7,7 +7,8 @@ import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { useUser } from '@/firebase';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Menu, Search } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 
 function GoogleIcon() {
     return (
@@ -51,25 +52,51 @@ export default function LoginPage() {
     }
 
     return (
-        <div className="flex h-screen w-full items-center justify-center bg-background px-4">
-            <div className="w-full max-w-sm text-center">
-                <div className="mx-auto mb-6 h-16 w-16 text-primary">
-                    <Logo />
+        <div className="flex min-h-screen flex-col bg-background">
+            <header className="flex h-20 shrink-0 items-center justify-between border-b bg-card px-6">
+                <div className="flex items-center gap-2">
+                    <div className="h-8 w-8 text-primary">
+                        <Logo />
+                    </div>
+                    <span className="text-xl font-bold text-foreground">corpnet</span>
                 </div>
-                <h1 className="text-3xl font-bold font-headline">Welcome Back</h1>
-                <p className="mt-2 text-muted-foreground">
-                    Sign in to access your CorpNet Compliance Assistant.
-                </p>
-                <div className="mt-8">
-                    <Button onClick={handleGoogleSignIn} className="w-full bg-white text-black hover:bg-gray-100 shadow-md">
-                        <GoogleIcon />
-                        <span className="ml-2">Sign in with Google</span>
-                    </Button>
+                <div className="flex items-center gap-4">
+                    <Search className="h-6 w-6 text-muted-foreground" />
+                    <Menu className="h-6 w-6 text-muted-foreground" />
                 </div>
-                <p className="mt-8 text-xs text-muted-foreground">
-                    By signing in, you agree to our Terms of Service.
-                </p>
-            </div>
+            </header>
+            <main className="flex-grow flex items-center justify-center p-4">
+                <Card className="w-full max-w-md shadow-xl">
+                    <CardHeader className="text-center">
+                        <div className="mx-auto mb-4 h-12 w-12 text-primary">
+                            <Logo />
+                        </div>
+                        <CardTitle className="font-headline text-3xl font-bold">Welcome to CorpNet</CardTitle>
+                        <CardDescription>Please sign in to continue</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <Button onClick={handleGoogleSignIn} className="w-full text-base" size="lg">
+                            <GoogleIcon />
+                            <span className="ml-2">Sign in with Google</span>
+                        </Button>
+                    </CardContent>
+                    <CardFooter className="justify-center pt-4">
+                        <p className="text-center text-xs text-muted-foreground">
+                            By signing in, you agree to our Terms of Service and Privacy Policy.
+                        </p>
+                    </CardFooter>
+                </Card>
+            </main>
+            <footer className="shrink-0 bg-primary py-4 px-6 text-center text-sm text-primary-foreground">
+                <div className="container mx-auto flex flex-wrap justify-center gap-x-6 gap-y-2">
+                    <a href="#" className="hover:underline">Inter</a>
+                    <a href="#" className="hover:underline">Privacy Policy</a>
+                    <a href="#" className="hover:underline">Terms</a>
+                    <a href="#" className="hover:underline">Privacy</a>
+                    <a href="#" className="hover:underline">Privacy Policy</a>
+                    <a href="#" className="hover:underline">Copyright</a>
+                </div>
+            </footer>
         </div>
     );
 }
