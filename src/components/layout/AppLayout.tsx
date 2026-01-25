@@ -21,15 +21,10 @@ import {
   Building,
   ShoppingCart,
   Settings,
-  User,
-  LogOut,
+  Search,
+  Menu,
 } from 'lucide-react';
 import Logo from '@/components/Logo';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Button } from '../ui/button';
-import { useUser, useAuth } from '@/firebase';
-import { signOut } from 'firebase/auth';
 
 const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -41,15 +36,6 @@ const navItems = [
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const { user } = useUser();
-  const auth = useAuth();
-
-  const handleLogout = async () => {
-    if (!auth) return;
-    await signOut(auth);
-    router.push('/login');
-  };
 
   return (
     <SidebarProvider>
@@ -89,32 +75,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <header className="flex h-14 items-center justify-between border-b bg-card px-4 lg:px-6">
-            <SidebarTrigger className="md:hidden" />
-            <div className="flex-1 text-center font-headline text-lg">
-                CorpNet Compliance Assistant
-            </div>
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-                        <Avatar className="h-8 w-8">
-                            <AvatarImage src={user?.photoURL ?? undefined} alt={user?.displayName ?? 'User'} />
-                            <AvatarFallback>{user?.displayName?.charAt(0) ?? 'U'}</AvatarFallback>
-                        </Avatar>
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                    <DropdownMenuLabel>
-                      <p>{user?.displayName ?? 'Welcome'}</p>
-                      <p className='text-xs font-normal text-muted-foreground'>{user?.email}</p>
-                    </DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => router.push('/dashboard/profile')}><User className="mr-2" />Profile</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => router.push('/dashboard/settings')}><Settings className="mr-2" />Settings</DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={handleLogout}><LogOut className="mr-2" />Logout</DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
+        <header className="flex h-14 items-center justify-end border-b bg-card px-4 gap-4 lg:px-6">
+            <SidebarTrigger className="mr-auto md:hidden" />
+            <Search className="h-5 w-5 text-muted-foreground" />
+            <Menu className="h-5 w-5 text-muted-foreground" />
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8 bg-background/80">
           <div className="mx-auto max-w-7xl">
