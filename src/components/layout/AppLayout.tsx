@@ -11,8 +11,8 @@ import {
   SidebarMenuButton,
   SidebarInset,
   SidebarFooter,
-} from '@/components/ui/sidebar';
-import { usePathname } from 'next/navigation';
+} from '../ui/sidebar';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   LayoutDashboard,
@@ -22,13 +22,14 @@ import {
   ShoppingCart,
   Settings,
   User,
-  PanelLeft,
+  LogOut,
 } from 'lucide-react';
 import Logo from '@/components/Logo';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '../ui/button';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useUser, useAuth } from '@/firebase';
+import { signOut } from 'firebase/auth';
 
 const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -38,10 +39,17 @@ const navItems = [
   { href: '/dashboard/compliance', label: 'Compliance', icon: GanttChartSquare },
 ];
 
-const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
-
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user } = useUser();
+  const auth = useAuth();
+
+  const handleLogout = async () => {
+    if (!auth) return;
+    await signOut(auth);
+    router.push('/login');
+  };
 
   return (
     <SidebarProvider>
@@ -90,21 +98,21 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className="relative h-8 w-8 rounded-full">
                         <Avatar className="h-8 w-8">
-                            <AvatarImage src={userAvatar?.imageUrl} alt="Sheikh Skfarid" data-ai-hint={userAvatar?.imageHint} />
-                            <AvatarFallback>SS</AvatarFallback>
+                            <AvatarImage src={user?.photoURL ?? undefined} alt={user?.displayName ?? 'User'} />
+                            <AvatarFallback>{user?.displayName?.charAt(0) ?? 'U'}</AvatarFallback>
                         </Avatar>
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
                     <DropdownMenuLabel>
-                      <p>Sheikh Skfarid</p>
-                      <p className='text-xs font-normal text-muted-foreground'>sheikh@example.com</p>
+                      <p>{user?.displayName ?? 'Welcome'}</p>
+                      <p className='text-xs font-normal text-muted-foreground'>{user?.email}</p>
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem><User className="mr-2" />Profile</DropdownMenuItem>
                     <DropdownMenuItem><Settings className="mr-2" />Settings</DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem>Logout</DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleLogout}><LogOut className="mr-2" />Logout</DropdownMenuItem>
                 </DropdownMenuContent>
             </DropdownMenu>
         </header>
