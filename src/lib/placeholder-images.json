@@ -5,6 +5,24 @@
       "description": "A placeholder for the user's avatar.",
       "imageUrl": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxtYW4lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjkzNTIxNTB8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "man portrait"
+    },
+    {
+      "id": "landing-banner-1",
+      "description": "Abstract technology background for compliance analysis.",
+      "imageUrl": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxhYnN0cmFjdCUyMHRlY2hub2xvZ3l8ZW58MHx8fHwxNzY5MzEwNDU2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract technology"
+    },
+    {
+      "id": "landing-banner-2",
+      "description": "Calendar and clock representing deadlines.",
+      "imageUrl": "https://images.unsplash.com/photo-1696522428981-76f92c1bb7fe?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Y2FsZW5kYXIlMjBkZWFkbGluZXxlbnwwfHx8fDE3NjkzNjI2MDV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "calendar deadline"
+    },
+    {
+      "id": "landing-banner-3",
+      "description": "Office building representing multiple companies.",
+      "imageUrl": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxvZmZpY2UlMjBidWlsZGluZ3xlbnwwfHx8fDE3NjkyODI4MjN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "office building"
     }
   ]
 }
