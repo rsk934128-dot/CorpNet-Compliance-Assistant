@@ -1,7 +1,7 @@
 'use client';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Building, PlusCircle, AlertTriangle, UploadCloud, BellRing } from "lucide-react"
+import { Building, PlusCircle, AlertTriangle, UploadCloud, BellRing, CheckCircle2 } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 
 const companies = [
@@ -26,7 +26,7 @@ const companies = [
 ];
 
 const alerts = [
-  { text: 'Annual Report due for CorpNet on Jan 31st - 6 Days Left!', icon: <BellRing className="h-5 w-5 text-destructive" /> },
+  { text: 'Annual Report due for CorpNet on Jan 31st - 5 Days Left!', icon: <BellRing className="h-5 w-5 text-destructive" /> },
   { text: 'Payroll Tax Registration pending for 2', icon: <AlertTriangle className="h-5 w-5 text-yellow-500" /> },
   { text: 'New Terms of Service updated - Review required', icon: <PlusCircle className="h-5 w-5 text-primary" /> },
 ];
@@ -37,7 +37,7 @@ export function DashboardClient() {
             <Alert variant="destructive" className="bg-destructive text-destructive-foreground">
                 <AlertTriangle className="h-6 w-6 text-destructive-foreground" />
                 <div>
-                    <AlertTitle className="font-bold">HIGH PRIORITY: Annual Report for is due in 6 days.</AlertTitle>
+                    <AlertTitle className="font-bold">HIGH PRIORITY: Annual Report for is due in 5 days.</AlertTitle>
                     <AlertDescription className="text-destructive-foreground/90">
                         Take action now.
                     </AlertDescription>
@@ -45,7 +45,7 @@ export function DashboardClient() {
             </Alert>
             
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                <Card>
+                <Card className="shadow-md">
                     <CardHeader>
                         <CardTitle className="text-lg">Total Companies: 2</CardTitle>
                         <CardDescription>dashboard!</CardDescription>
@@ -54,19 +54,19 @@ export function DashboardClient() {
                        <Button className="w-full"><PlusCircle className="mr-2 h-4 w-4"/>Add Company</Button>
                     </CardContent>
                 </Card>
-                <Card>
+                <Card className="shadow-md">
                     <CardHeader>
                         <CardTitle className="text-lg">Total Orders: 3</CardTitle>
-                        <CardDescription>3 orders in progress</CardDescription>
+                        <CardDescription>Open orders</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <p className="text-5xl font-bold">3</p>
                     </CardContent>
                 </Card>
-                <Card>
+                <Card className="shadow-md">
                     <CardHeader>
                         <CardTitle className="text-lg">Total Alerts: 5</CardTitle>
-                        <CardDescription>5 alerts need attention</CardDescription>
+                        <CardDescription>Action required</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <p className="text-5xl font-bold">5</p>
@@ -75,7 +75,7 @@ export function DashboardClient() {
             </div>
             
             <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
-                <Card className="xl:col-span-2">
+                <Card className="xl:col-span-2 shadow-md">
                     <CardHeader>
                         <CardTitle>Companies</CardTitle>
                     </CardHeader>
@@ -94,7 +94,7 @@ export function DashboardClient() {
                         ))}
                     </CardContent>
                 </Card>
-                <Card>
+                <Card className="shadow-md">
                     <CardHeader>
                         <CardTitle>Active Alerts</CardTitle>
                     </CardHeader>
@@ -112,7 +112,7 @@ export function DashboardClient() {
                 </Card>
             </div>
 
-            <Card>
+            <Card className="shadow-md">
                 <CardHeader>
                     <CardTitle>Document Management</CardTitle>
                 </CardHeader>
@@ -126,10 +126,10 @@ export function DashboardClient() {
                 </CardContent>
             </Card>
 
-            <Card>
-                <CardContent className="flex items-center gap-4 p-4 bg-gray-50 rounded-lg">
+            <Card className="shadow-md">
+                <CardContent className="flex items-center gap-4 p-4 bg-green-50 rounded-lg">
                     <div className="p-2 bg-green-100 rounded-full">
-                        <BellRing className="h-6 w-6 text-green-600" />
+                        <CheckCircle2 className="h-6 w-6 text-green-600" />
                     </div>
                     <CardTitle className="text-base font-medium text-foreground/80">100% satisfaction guaranteed</CardTitle>
                 </CardContent>

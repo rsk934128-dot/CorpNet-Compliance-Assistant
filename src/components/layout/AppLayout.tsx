@@ -87,22 +87,22 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 <div className="h-8 w-8 text-primary">
                     <Logo />
                 </div>
-                <h1 className="text-xl font-semibold font-headline">corpnet</h1>
+                <h1 className="text-xl font-bold text-foreground">corpnet</h1>
             </div>
 
-            <div className="flex items-center gap-2">
-                <Button variant="ghost" size="icon" className="hidden md:inline-flex">
-                    <Search className="h-6 w-6 text-muted-foreground" />
-                </Button>
-              
-                <div className="hidden md:flex items-center gap-2">
-                  <Button variant="outline" className="flex items-center gap-2" onClick={() => router.push('/dashboard/profile')}>
+            <div className="flex items-center gap-4">
+                <div className="hidden items-center gap-2 md:flex">
+                  <Button variant="secondary" className="flex items-center gap-2" onClick={() => router.push('/dashboard/profile')}>
                       <User className="h-5 w-5" />
                       <span>{user?.displayName}</span>
                   </Button>
-                  <Button variant="link" onClick={handleLogout} className="text-muted-foreground hover:text-primary">Logout</Button>
+                  <Button variant="link" onClick={handleLogout} className="text-primary hover:underline">Logout</Button>
                 </div>
-
+                
+                <Button variant="ghost" size="icon">
+                    <Search className="h-6 w-6 text-muted-foreground" />
+                </Button>
+              
                 <SidebarTrigger />
             </div>
         </header>
@@ -114,7 +114,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <footer className="bg-primary p-4 text-center text-xs text-primary-foreground">
           <div className="container mx-auto">
             <p>CorpNet is a document filing service and cannot provide you with legal, tax, or financial advice.</p>
-            <p className="mt-2">©{new Date().getFullYear()} CorpNet, Incorporated. All Rights Reserved.</p>
+            <div className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2">
+                <Link href="#" className="hover:underline">Inter</Link>
+                <Link href="#" className="hover:underline">Privacy Policy</Link>
+                <Link href="#" className="hover:underline">Terms</Link>
+                <Link href="#" className="hover:underline">Privacy</Link>
+                <Link href="#" className="hover:underline">Copyright</Link>
+            </div>
+            <p className="mt-4">©{new Date().getFullYear()} CorpNet, Incorporated. All Rights Reserved.</p>
           </div>
         </footer>
       </SidebarInset>
