@@ -21,10 +21,12 @@ import {
   Building,
   ShoppingCart,
   Settings,
-  Search,
-  Menu,
+  User,
 } from 'lucide-react';
 import Logo from '@/components/Logo';
+import { useUser, useAuth } from '@/firebase';
+import { signOut } from 'firebase/auth';
+import { Button } from '../ui/button';
 
 const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -36,6 +38,15 @@ const navItems = [
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user } = useUser();
+  const auth = useAuth();
+
+  const handleLogout = async () => {
+    if (!auth) return;
+    await signOut(auth);
+    router.push('/login');
+  };
 
   return (
     <SidebarProvider>
@@ -75,10 +86,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <header className="flex h-14 items-center justify-end border-b bg-card px-4 gap-4 lg:px-6">
+        <header className="flex h-16 items-center border-b bg-card px-4 sm:px-6">
             <SidebarTrigger className="mr-auto md:hidden" />
-            <Search className="h-5 w-5 text-muted-foreground" />
-            <Menu className="h-5 w-5 text-muted-foreground" />
+            <div className="ml-auto flex items-center gap-4">
+              <Button variant="ghost" className="flex items-center gap-2 rounded-md bg-secondary px-3 py-1.5 h-auto text-sm font-medium" onClick={() => router.push('/dashboard/profile')}>
+                  <User className="h-5 w-5" />
+                  <span>{user?.displayName}</span>
+              </Button>
+              <Button variant="link" onClick={handleLogout} className="text-muted-foreground hover:text-primary">Logout</Button>
+            </div>
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8 bg-background/80">
           <div className="mx-auto max-w-7xl">
