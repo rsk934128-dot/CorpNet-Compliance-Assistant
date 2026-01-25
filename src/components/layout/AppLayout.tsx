@@ -80,7 +80,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter className="border-t">
-            <Link href="/settings">
+            <Link href="/dashboard/settings">
                 <SidebarMenuButton tooltip="Settings">
                     <Settings />
                     <span>Settings</span>
@@ -109,8 +109,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                       <p className='text-xs font-normal text-muted-foreground'>{user?.email}</p>
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem><User className="mr-2" />Profile</DropdownMenuItem>
-                    <DropdownMenuItem><Settings className="mr-2" />Settings</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => router.push('/dashboard/profile')}><User className="mr-2" />Profile</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => router.push('/dashboard/settings')}><Settings className="mr-2" />Settings</DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={handleLogout}><LogOut className="mr-2" />Logout</DropdownMenuItem>
                 </DropdownMenuContent>
