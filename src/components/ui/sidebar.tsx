@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { PanelLeft, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { Button, type ButtonProps } from '@/components/ui/button';
@@ -239,7 +239,7 @@ export const SidebarTrigger = React.forwardRef<
       onClick={() => setIsMobileOpen(!isMobileOpen)}
       {...props}
     >
-      {isMobileOpen ? <X /> : <PanelLeft />}
+      {isMobileOpen ? <X /> : <Menu />}
       <span className="sr-only">{isMobileOpen ? 'Close sidebar' : 'Open sidebar'}</span>
     </Button>
   );

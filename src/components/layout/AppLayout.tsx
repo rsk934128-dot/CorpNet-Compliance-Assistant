@@ -22,6 +22,7 @@ import {
   ShoppingCart,
   Settings,
   User,
+  Search,
 } from 'lucide-react';
 import Logo from '@/components/Logo';
 import { useUser, useAuth } from '@/firebase';
@@ -51,13 +52,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
       <Sidebar>
-        <SidebarHeader className="border-b">
-          <div className="flex items-center gap-2">
-            <div className="h-8 w-8 text-primary">
-                <Logo />
-            </div>
-            <h1 className="text-xl font-semibold font-headline">CorpNet</h1>
-          </div>
+        <SidebarHeader className="border-b h-20">
+          {/* This space is intentionally left to align with the main header */}
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
@@ -86,24 +82,40 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <header className="flex h-16 items-center border-b bg-card px-4 sm:px-6">
-            <SidebarTrigger className="mr-auto md:hidden" />
-            <div className="ml-auto flex items-center gap-4">
-              <Button variant="ghost" className="flex items-center gap-2 rounded-md bg-secondary px-3 py-1.5 h-auto text-sm font-medium" onClick={() => router.push('/dashboard/profile')}>
-                  <User className="h-5 w-5" />
-                  <span>{user?.displayName}</span>
-              </Button>
-              <Button variant="link" onClick={handleLogout} className="text-muted-foreground hover:text-primary">Logout</Button>
+        <header className="flex h-20 items-center justify-between border-b bg-card px-6">
+            <div className="flex items-center gap-2">
+                <div className="h-8 w-8 text-primary">
+                    <Logo />
+                </div>
+                <h1 className="text-xl font-semibold font-headline">corpnet</h1>
+            </div>
+
+            <div className="flex items-center gap-2">
+                <Button variant="ghost" size="icon" className="hidden md:inline-flex">
+                    <Search className="h-6 w-6 text-muted-foreground" />
+                </Button>
+              
+                <div className="hidden md:flex items-center gap-2">
+                  <Button variant="outline" className="flex items-center gap-2" onClick={() => router.push('/dashboard/profile')}>
+                      <User className="h-5 w-5" />
+                      <span>{user?.displayName}</span>
+                  </Button>
+                  <Button variant="link" onClick={handleLogout} className="text-muted-foreground hover:text-primary">Logout</Button>
+                </div>
+
+                <SidebarTrigger />
             </div>
         </header>
-        <main className="flex-1 p-4 md:p-6 lg:p-8 bg-background/80">
+        <main className="flex-1 p-4 md:p-6 lg:p-8 bg-background">
           <div className="mx-auto max-w-7xl">
             {children}
           </div>
         </main>
-        <footer className="border-t bg-card p-4 text-center text-xs text-muted-foreground">
-          <p>CorpNet is a document filing service and cannot provide you with legal, tax, or financial advice.</p>
-          <p className="mt-2">©{new Date().getFullYear()} CorpNet, Incorporated. All Rights Reserved.</p>
+        <footer className="bg-primary p-4 text-center text-xs text-primary-foreground">
+          <div className="container mx-auto">
+            <p>CorpNet is a document filing service and cannot provide you with legal, tax, or financial advice.</p>
+            <p className="mt-2">©{new Date().getFullYear()} CorpNet, Incorporated. All Rights Reserved.</p>
+          </div>
         </footer>
       </SidebarInset>
     </SidebarProvider>
