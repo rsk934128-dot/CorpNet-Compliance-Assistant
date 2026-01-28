@@ -102,32 +102,32 @@ service cloud.firestore {
 
     /**
      * Validates the Document on creation.
-     * Ensures the document's internal `companyId` matches the `companyId` from the path.
+     * Ensures the document's internal `companyId` and `userId` match the path.
      */
-    function isValidDocumentCreate(companyId, data) {
-      return data.companyId == companyId;
+    function isValidDocumentCreate(userId, companyId, data) {
+      return data.userId == userId && data.companyId == companyId;
     }
 
     /**
-     * Ensures the Document's `companyId` is immutable on update.
+     * Ensures the Document's `companyId` and `userId` are immutable on update.
      */
-    function isImmutableDocumentCompanyId(requestData, resourceData) {
-      return requestData.companyId == resourceData.companyId;
+    function isImmutableDocumentIds(requestData, resourceData) {
+      return requestData.companyId == resourceData.companyId && requestData.userId == resourceData.userId;
     }
 
     /**
      * Validates the ComplianceObligation on creation.
-     * Ensures the document's `documentId` matches the `documentId` from the path.
+     * Ensures the document's `documentId`, `companyId`, `userId` match the path.
      */
-    function isValidComplianceObligationCreate(documentId, data) {
-      return data.documentId == documentId;
+    function isValidComplianceObligationCreate(userId, companyId, documentId, data) {
+      return data.documentId == documentId && data.companyId == companyId && data.userId == userId;
     }
     
     /**
-     * Ensures the ComplianceObligation's `documentId` is immutable on update.
+     * Ensures the ComplianceObligation's IDs are immutable on update.
      */
-    function isImmutableComplianceObligationDocumentId(requestData, resourceData) {
-      return requestData.documentId == resourceData.documentId;
+    function isImmutableComplianceObligationIds(requestData, resourceData) {
+      return requestData.documentId == resourceData.documentId && requestData.companyId == resourceData.companyId && requestData.userId == resourceData.userId;
     }
 
     /**
@@ -148,6 +148,20 @@ service cloud.firestore {
     // -------------------------------------------------------------------------
     // Collection Rules
     // -------------------------------------------------------------------------
+
+    /**
+     * This rule is intentionally placed outside the /users/{userId} block
+     * to apply to the 'complianceObligations' collection group.
+     */
+    match /{path=**}/complianceObligations/{complianceObligationId} {
+      /**
+       * @description A user can read their own obligations across all their documents.
+       * @allow (get, list) A user queries the `complianceObligations` collection group.
+       * @deny Any user tries to read obligations where the path doesn't match their UID.
+       * @principle Enables the main compliance tracker view while maintaining strict data isolation.
+       */
+      allow get, list: if isOwner(path[1]);
+    }
 
     /**
      * @description Users can create their own profile, and read/update/delete it. They cannot see other user profiles.
@@ -188,8 +202,8 @@ service cloud.firestore {
         match /documents/{documentId} {
           allow get: if isOwner(userId);
           allow list: if isOwner(userId);
-          allow create: if isOwner(userId) && isValidDocumentCreate(companyId, request.resource.data);
-          allow update: if isExistingOwner(userId) && isImmutableDocumentCompanyId(request.resource.data, resource.data);
+          allow create: if isOwner(userId) && isValidDocumentCreate(userId, companyId, request.resource.data);
+          allow update: if isExistingOwner(userId) && isImmutableDocumentIds(request.resource.data, resource.data);
           allow delete: if isExistingOwner(userId);
 
           /**
@@ -202,8 +216,8 @@ service cloud.firestore {
           match /complianceObligations/{complianceObligationId} {
             allow get: if isOwner(userId);
             allow list: if isOwner(userId);
-            allow create: if isOwner(userId) && isValidComplianceObligationCreate(documentId, request.resource.data);
-            allow update: if isExistingOwner(userId) && isImmutableComplianceObligationDocumentId(request.resource.data, resource.data);
+            allow create: if isOwner(userId) && isValidComplianceObligationCreate(userId, companyId, documentId, request.resource.data);
+            allow update: if isExistingOwner(userId) && isImmutableComplianceObligationIds(request.resource.data, resource.data);
             allow delete: if isExistingOwner(userId);
 
             /**
